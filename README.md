@@ -15,4 +15,4 @@ A weather app built with plain HTML, CSS, and JavaScript.
 - HTML
 - CSS
 - JavaScript
-- And the free Open-Meteo API (no **API** key needed).
+- And the free Open-Meteo API (no API key needed).
