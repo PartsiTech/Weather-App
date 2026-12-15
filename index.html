@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Weather</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Live Weather App</h1>
+
+        <div class="search-area">
+            <input type="text" id="city-input" placeholder="Enter a city name">
+            <button id="search-btn">Search</button>
+        </div>
+        <div class="unit-toggle">
+            <button class="unit-btn active" data-unit="C">°C</button>
+            <button class="unit-btn" data-unit="F">°F</button>
+        </div>
+        <!-- Error message will appear here -->
+        <p id="error-message"></p>
+        <div id="city-choices" class="hidden"></div>
+
+        <!-- Weather results will appear here -->
+        <div id="weather-result">
+            <h2 id="city-name"></h2>
+            <p id="temperature"></p>
+            <p id="condition"></p>
+            <p id="wind"></p>
+        </div>
+        <div id="hourly-section" class="hidden">
+            <h3>Next 24 hours</h3>
+            <div id="hourly-list"></div>
+        </div>
+        <div id="weekly-section" class="hidden">
+            <h3>7-day forecast</h3>
+            <div id="weekly-list"></div>
+        </div> 
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

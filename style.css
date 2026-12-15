@@ -1,0 +1,295 @@
+/* Better for phone users */
+* {
+    box-sizing: border-box;
+}
+
+/* General */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #1a1a2e;
+    color: #e2e2e2;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    margin: 0;
+    padding: 50px 12px 20px;
+}
+
+/* Main Card */
+.container {
+    background-color: #292947;
+    padding: 45px;
+    border-radius: 50px;
+    box-shadow: 0 8px 25px rgb(69, 69, 99);
+    border: 1px solid #7c7cb1;
+    width: 100%;
+    max-width: 440px;
+    text-align: center;
+}
+
+h1 {
+    color: #a6a6ec;
+    margin-top: 0;
+    margin-bottom: 30px;
+    letter-spacing: 1.5px;
+}
+
+/* Search Area */
+.search-area {
+    display: flex;
+    margin-bottom: 20px;
+}
+
+#city-input {
+    flex-grow: 1;
+    padding: 12px;
+    border: 1px solid #7c7cb1;
+    border-radius: 6px 0 0 6px;
+    background-color: #292947;
+    color: #a6a6ec;
+    font-size: 16px; 
+}
+
+#city-input:focus {
+    outline: none;
+    border-color: #a6a6ec;
+}
+
+#search-btn {
+    padding: 12px 20px;
+    border: none;
+    background-color: #a6a6ec;
+    color: #1a1a2e;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 0 6px 6px 0;
+    transition: background-color 0.5s;
+}
+
+#search-btn:hover {
+    background-color: #6d6dc2;
+}
+
+/* Error Message */
+#error-message {
+    color: #ff6b6b;
+    min-height: 20px; /* keeps the layout from jumping when text appears */
+    margin: 0 0 15px;
+}
+
+/* Weather Results */
+#weather-result {
+    border-top: 1px solid #3a3a60;
+    padding-top: 20px;
+}
+
+#city-name {
+    margin: 0 0 10px;
+    font-size: 1.6em;
+}
+
+#temperature {
+    font-size: 3em;
+    font-weight: bold;
+    color: #a6a6ec;
+    margin: 10px 0;
+}
+
+#condition,
+#wind {
+    margin: 6px 0;
+    font-size: 1.1em;
+    color: #ccc;
+}
+
+/* Hourly Section */
+#hourly-section {
+    margin-top: 25px;
+    border-top: 1px solid #3a3a60;
+    padding-top: 15px;
+}
+
+#hourly-section h3 {
+    margin: 0 0 10px;
+    color: #a6a6ec;
+}
+
+#hourly-list {
+    max-height: 260px;
+    overflow: auto;
+    text-align: left;
+}
+
+.hour-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 4px;
+    border-bottom: 1px solid #3a3a60;
+    font-size: 0.95em;
+}
+
+.hour-time {
+    width: 80px;
+    font-weight: bold;
+}
+
+.hour-condition {
+    flex-grow: 1;
+}
+
+.hour-rain {
+    color: #6ec1ff;
+    width: 45px;
+    text-align: right;
+}
+
+.hour-temp {
+    width: 50px;
+    text-align: right;
+    color: #a6a6ec;
+    font-weight: bold;
+}
+
+/* Weekly Report */
+#weekly-section {
+    margin-top: 25px;
+    border-top: 1px solid #3a3a60;
+    padding-top: 15px;
+}
+
+#weekly-section h3 {
+    margin: 0 0 10px;
+    color: #a6a6ec;
+}
+
+#weekly-list {
+    text-align: left;
+}
+
+.day-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+    padding: 8px 4px;
+    border-bottom: 1px solid #3a3a60;
+    font-size: 0.95em;
+}
+
+.day-name {
+    width: 55px;
+    font-weight: bold;
+}
+
+.day-condition {
+    flex-grow: 1;
+}
+
+.day-temps {
+    text-align: right;
+    color: #a6a6ec;
+    font-weight: bold;
+}
+
+.day-wind {
+    flex-basis: 100%; /* forces the wind onto it's own line */
+    padding-left: 65px; /* lines it up under the condition */
+    font-size: 0.85em; 
+    color: #ccc;
+}
+
+/* Used later by JavaScript to hide the results until there is data */
+.hidden {
+    display: none;
+}
+
+.unit-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.unit-btn {
+    padding: 6px 16px;
+    border: 1px solid #5a5a8a;
+    border-radius: 20px;
+    background: transparent;
+    color: #e2e2e2;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.unit-btn:hover {
+    background-color: #3a3a60;
+}
+
+.unit-btn.active {
+    background-color: #a6a6ec;
+    border-color: #a6a6ec;
+    color: #1a1a2e;
+}
+
+#city-choices {
+    margin-bottom: 20px;
+}
+
+#city-choices p {
+    margin: 0 0 10px;
+    color: #ccc;
+}
+
+.choice-btn {
+    display: block;
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    border: 1px solid #7c7cb1;
+    border-radius: 6px;
+    background: transparent;
+    color: #e2e2e2;
+    font-size: 0.95em;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.choice-btn:hover {
+    background-color: #3a3a60;
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 25px 18px;
+        border-radius: 30px;
+    }
+
+    h1 {
+        font-size: 1.6em;
+        margin-bottom: 20px;
+    }
+
+    #temperature {
+        font-size: 2.5em;
+    }
+}
+
+@media (pointer: coarse) {
+    .unit-btn {
+        min-width: 70px;
+        min-height: 46px;
+        padding: 10px 24px;
+        border-radius: 23px;
+        font-size: 1.1em;
+        touch-action: manipulation;
+    }
+
+    .unit-toggle {
+        gap: 16px;
+    }
+}
