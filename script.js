@@ -14,8 +14,15 @@ const hourlyList = document.getElementById('hourly-list');
 const weeklySection = document.getElementById('weekly-section');
 const weeklyList = document.getElementById('weekly-list');
 const cityChoices = document.getElementById('city-choices');
+const locationButton = document.getElementById('location-btn');
 
 let lastData = null; //full API result, so you can redraw when the unit changes
+
+// --- Background classes (one per kind of weather) ---
+const backgroundClasses = [
+    'weather-clear', 'weather-cloudy', 'weather-fog',
+    'weather-rain', 'weather-snow', 'weather-storm', 'night'
+];
 
 // --- Weather codes: text and emoji (WMO codes used by Open-Meteo) ---
 const weatherCodes = {
@@ -53,6 +60,29 @@ function describeWeather(code) {
     return weatherCodes[code] || {text: 'Unknown conditions', icon: '?'};
 }
 
+function getBackgroundClass(code) {
+    if (code <= 1) return 'weather-clear';
+    if (code <= 3) return 'weather-cloudy';
+    if (code === 45 || code === 48) return 'weather-fog';
+    if (code >= 95) return 'weather-storm';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'weather-snow';
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'weather-rain';
+    return ''; // unknown code: keep the default background
+}
+
+function setBackground(code, isDay) {
+    document.body.classList.remove(...backgroundClasses);
+
+    const className = getBackgroundClass(code);
+    if (className) {
+        document.body.classList.add(className);
+    }
+
+    if (isDay === 0) {
+        document.body.classList.add('night');
+    }
+}
+
 // --- Helper; fetches a URL and returns the data as JSON ---
 async function fetchJson(url, serviceName) {
     let response;
@@ -88,7 +118,7 @@ async function getCoordinates(city) {
 // --- Coordinates: current weather ---
 async function getWeather(latitude, longitude) {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
-        `&current=temperature_2m,weather_code,wind_speed_10m` +
+        `&current=temperature_2m,weather_code,wind_speed_10m,is_day` +
         `&hourly=temperature_2m,weather_code,precipitation_probability` +
         `&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max` +
         `&timezone=auto&forecast_days=7`;
@@ -123,7 +153,10 @@ function describeLocation(location) {
 function displayWeather(location, weather) {
     lastWeather = weather;
 
-    const {text, icon} = describeWeather(weather.weather_code);
+    let {text, icon} = describeWeather(weather.weather_code);
+    if (weather.is_day === 0 && weather.weather_code <= 1) {
+        icon = '🌙';
+    }
 
     cityName.textContent = describeLocation(location);
     temperature.textContent = formatTemperature(weather.temperature_2m);
@@ -131,14 +164,16 @@ function displayWeather(location, weather) {
     wind.textContent = `💨 Wind: ${formatWind(weather.wind_speed_10m)}`;
 
     weatherResult.classList.remove('hidden');
+    setBackground(weather.weather_code, weather.is_day);
 }
 
 function hideResults() {
     weatherResult.classList.add('hidden');
     hourlySection.classList.add('hidden');
     weeklySection.classList.add('hidden');
-    lastWeather = null; //new line: forget the old weather results
-    lastData = null; // new line: forget the old data
+    lastWeather = null;
+    lastData = null;
+    document.body.classList.remove(...backgroundClasses);
 }
 
 function showError(message) {
@@ -154,7 +189,7 @@ function createSpan(className, text) {
 }
 function formatHour(timeString) {
     const hour = Number(timeString.slice(11, 13));
-    const minutes = timeString.slice(14, 16); // timeString looks like "2026-11-25 T21:00"
+    const minutes = timeString.slice(14, 16); // timeString looks like "2026-11-25T21:00"
 
     if (currentUnit === 'F') {
         const suffix = hour >= 12 ? 'PM' : 'AM';
@@ -261,6 +296,7 @@ function showChoices(results) {
 // Runs any async task with the loading state and the error handling 
 async function runWithLoading(task) {
     searchButton.disabled = true;
+    locationButton.disabled = true;
     searchButton.textContent = 'Loading...';
 
     try {
@@ -275,6 +311,7 @@ async function runWithLoading(task) {
         }
     } finally {
         searchButton.disabled = false;
+        locationButton.disabled= false;
         searchButton.textContent = 'Search';
     }
 }
@@ -286,7 +323,10 @@ async function showWeatherFor(location) {
     displayWeather(location, data.current);
     displayHourly(data);
     displayDaily(data);
-    localStorage.setItem('lastLocation', JSON.stringify(location));
+    
+    if (!location.current) {
+        localStorage.setItem('lastLocation', JSON.stringify(location));
+    }
 }
 
 function searchCity() {
@@ -311,6 +351,53 @@ function searchCity() {
     });
 }
 
+function resetLocationButton() {
+    locationButton.disabled = false;
+    locationButton.textContent = '📍 Use my location';
+}
+
+function useMyLocation() {
+    if (!navigator.geolocation) {
+        showError('Your browser does not support location.');
+        return;
+    }
+
+    errorMessage.textContent = '';
+    hideChoices();
+    locationButton.disabled = true;
+    locationButton.textContent = 'Finding you...';
+
+    navigator.geolocation.getCurrentPosition(
+        // Success : we got the coordinates
+        (position) => {
+            resetLocationButton();
+
+            const location = {
+                name: 'Your location',
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+                current: true //marks it so we don't save it
+            };
+
+            cityInput.value = '';
+            runWithLoading(() => showWeatherFor(location));
+        },
+        // Failure: the user said no or the position couldn't be found
+        (error) => {
+            resetLocationButton();
+
+            if (error.code === error.PERMISSION_DENIED) {
+                showError('Location permission was denied. You can still search for a city.');
+            } else if (error.code === error.TIMEOUT) {
+                showError('Finding your location took too long. Please try again.');
+            } else {
+                showError('Your location could not be found. Try again or search for a city.');
+            }
+        },
+        { timeout: 10000 }
+    );
+}
+
 // --- Event listeners ---
 searchButton.addEventListener('click', searchCity);
 
@@ -319,6 +406,8 @@ cityInput.addEventListener('keydown', (event) => {
         searchCity();
     }
 });
+
+locationButton.addEventListener('click', useMyLocation);
 
 document.querySelectorAll('.unit-btn').forEach(button => {
     button.addEventListener('click', () => {

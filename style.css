@@ -14,6 +14,7 @@ body {
     min-height: 100vh;
     margin: 0;
     padding: 50px 12px 20px;
+    transition: background-color 0.8s ease;
 }
 
 /* Main Card */
@@ -196,7 +197,7 @@ h1 {
 }
 
 .day-wind {
-    flex-basis: 100%; /* forces the wind onto it's own line */
+    flex-basis: 100%; /* forces the wind onto its own line */
     padding-left: 65px; /* lines it up under the condition */
     font-size: 0.85em; 
     color: #ccc;
@@ -263,6 +264,45 @@ h1 {
     background-color: #3a3a60;
 }
 
+#location-btn {
+    display: block;
+    width: 100%;
+    margin-bottom: 15px;
+    padding: 10px 12px;
+    border: 1px solid #7c7cb1;
+    border-radius: 6px;
+    background: transparent;
+    color: #e2e2e2;
+    font-size: 0.95em;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#location-btn:hover:not(:disabled) {
+    background-color: #3a3a60;
+}
+
+#location-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* Weather-based backgrounds (JavaScript adds one of these classes to the body) */
+body.weather-clear  {background-color: #1d4f7c;}
+body.weather-cloudy {background-color: #3a4556;}
+body.weather-fog    {background-color: #4a4f58;}
+body.weather-rain   {background-color: #23344d;}
+body.weather-snow   {background-color: #4b6178;}
+body.weather-storm  {background-color: #2a2140;}
+/* Night versions: darker colors for each kind of weather */
+body.night                { background-color: #10101c; }
+body.night.weather-clear  { background-color: #0d1b33; }
+body.night.weather-cloudy { background-color: #1c222c; }
+body.night.weather-fog    { background-color: #24262b; }
+body.night.weather-rain   { background-color: #121b2a; }
+body.night.weather-snow   { background-color: #26323f; }
+body.night.weather-storm  { background-color: #130e20; }
+
 @media (max-width: 480px) {
     .container {
         padding: 25px 18px;
@@ -291,5 +331,9 @@ h1 {
 
     .unit-toggle {
         gap: 16px;
+    }
+
+    #location-btn {
+        min-height: 46px;
     }
 }
