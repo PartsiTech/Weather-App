@@ -9,6 +9,8 @@ A weather app built with plain HTML, CSS, and JavaScript.
 - ☁ Current weather, a 24-hour forecast, and a 7-day forecast.
 - 🌡 °C / °F switch (with mph and 12-hour time for °F).
 - 💾 Remembers your last city and unit.
+- 📍 "Your Location" feature.
+- 🎨 Automatically changes the background color during the time of day and the weather outside (raining, fog etc).
 - 📱 Works on phones, with larger buttons on touch screens.
 
 ## Built with:
